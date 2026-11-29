@@ -377,7 +377,7 @@ function restoreDragFeedback(){
   const target=item.target!==null?tile.querySelector('[data-target="'+item.target+'"][data-cmd="'+item.cmd+'"]'):tile.querySelector(item.selector==='.lifeNumber'?'[data-life]':item.selector==='.poisonCount'?'[data-poison]':null);
   if(!target)continue;
   const indicator=document.createElement('div');indicator.className='dragIndicator dragIndicatorHeld';
-  indicator.textContent=(item.delta>0?'+':'')+item.delta;
+  indicator.dataset.feedbackKey=key;indicator.textContent=(item.delta>0?'+':'')+item.delta;
   indicator.style.opacity='1';target.appendChild(indicator);
  }
 }
@@ -389,9 +389,10 @@ function holdDragFeedback(el,selector,delta){
  const tile=el.closest('[data-player]');
  const item={player:tile?.dataset.player||'',selector,target:el.dataset.target??null,cmd:el.dataset.cmd??null,delta:total,until:now+DRAG_FEEDBACK_MS,timer:null};
  recentDragChanges.set(key,item);
- item.timer=setTimeout(()=>{if(recentDragChanges.get(key)===item){recentDragChanges.delete(key);document.querySelectorAll('.dragIndicatorHeld').forEach(n=>n.remove())}},DRAG_FEEDBACK_MS);
+ item.timer=setTimeout(()=>{if(recentDragChanges.get(key)===item){recentDragChanges.delete(key);document.querySelectorAll('.dragIndicatorHeld[data-feedback-key="'+key+'"]').forEach(n=>n.remove())}},DRAG_FEEDBACK_MS);
  const existing=el.querySelector('.dragIndicatorHeld');if(existing)existing.remove();
- if(total!==0){const indicator=document.createElement('div');indicator.className='dragIndicator dragIndicatorHeld';indicator.textContent=(total>0?'+':'')+total;indicator.style.opacity='1';el.appendChild(indicator)}
+ if(total!==0){const indicator=document.createElement('div');indicator.className='dragIndicator dragIndicatorHeld';indicator.dataset.feedbackKey=key;indicator.textContent=(total>0?'+':'')+total;indicator.style.opacity='1';el.appendChild(indicator)}
+ restoreDragFeedback();
 }
 function gesture(el,commit,preview,getBase,numberSelector,clampZero=false){
  let pointerId=null,startY=0,startX=0,base=0,indicator=null;
